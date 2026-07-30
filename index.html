@@ -1,0 +1,46 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>صفحة رجوع — أداة شخصية</title>
+<style>
+  :root { color-scheme: dark; }
+  body { margin:0; min-height:100vh; display:grid; place-items:center;
+         background:#0A1628; color:#fff; font-family:system-ui,-apple-system,sans-serif;
+         direction:rtl; padding:24px; }
+  .box { max-width:640px; width:100%; }
+  h1 { font-size:20px; font-weight:600; color:#8A9BB0; margin:0 0 20px; }
+  .code { background:rgba(255,255,255,.06); border:2px solid #E9B44C; border-radius:12px;
+          padding:18px; font-family:ui-monospace,Menlo,monospace; font-size:15px;
+          word-break:break-all; direction:ltr; text-align:left; user-select:all; }
+  .empty { border-color:#334; color:#8A9BB0; font-family:inherit; direction:rtl; text-align:right; }
+  button { margin-top:14px; background:#E9B44C; color:#0A1628; border:0; border-radius:9px;
+           padding:11px 22px; font-size:15px; font-weight:700; cursor:pointer; font-family:inherit; }
+  p { color:#8A9BB0; font-size:14px; line-height:1.7; }
+  .err { border-color:#c0392b; }
+</style>
+<div class="box">
+  <h1>صفحة رجوع — أداة شخصية للمصادقة</h1>
+  <div id="out" class="code empty">لا يوجد رمز في الرابط.</div>
+  <button id="copy" hidden>نسخ الرابط كاملاً</button>
+  <p id="hint"></p>
+</div>
+<script>
+  const params = new URLSearchParams(location.search);
+  const out = document.getElementById('out');
+  const copy = document.getElementById('copy');
+  const hint = document.getElementById('hint');
+  if (params.get('error')) {
+    out.className = 'code err';
+    out.textContent = params.get('error') + ' — ' + (params.get('error_description') || '');
+  } else if (params.get('code')) {
+    out.className = 'code';
+    out.textContent = location.href;
+    copy.hidden = false;
+    hint.textContent = 'انسخ الرابط أعلاه والصقه في الأمر: setup exchange "<الرابط>"';
+    copy.onclick = async () => {
+      await navigator.clipboard.writeText(location.href);
+      copy.textContent = 'نُسخ ✓';
+    };
+  }
+</script>
